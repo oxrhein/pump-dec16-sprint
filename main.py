@@ -28,13 +28,13 @@ SOL = makefun_bot.LAMPORTS_PER_SOL
 
 STAKE = SOL // 10 # ~0.083 SOL target stake per coin
 MIN_BUY = SOL // 100            # harness minimum buy: 0.01 SOL
-MIN_BUYERS = 35 # distinct buyers before we spend
-MIN_FLOW_RATIO = 3.5 # buy SOL / sell SOL so far
-MIN_REAL_SOL = 12 * SOL # grid stage floor: real reserves
+MIN_BUYERS = 32 # distinct buyers before we spend
+MIN_FLOW_RATIO = 3.2 # buy SOL / sell SOL so far
+MIN_REAL_SOL = 10 * SOL # grid stage floor: real reserves
 MAX_REAL_SOL = 80 * SOL # past this the easy multiple is gone
 MIN_RUN = 1.40 # price vs launch: at least +15%
 MAX_RUN = 2.2 # ...but not already 4x
-MAX_AGE_SLOTS = 1200 # decide within ~30 min of creation
+MAX_AGE_SLOTS = 1350 # decide within ~30 min of creation
 MAX_DEV_BUY = 3 * SOL           # creator buying more than this: skip
 TAKE_PROFIT = 2.0 # sell at +60% over cost
 STOP = 0.75 # sell at -35% under cost
