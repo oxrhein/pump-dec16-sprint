@@ -28,13 +28,13 @@ SOL = makefun_bot.LAMPORTS_PER_SOL
 
 STAKE = SOL // 10 # ~0.083 SOL target stake per coin
 MIN_BUY = SOL // 100            # harness minimum buy: 0.01 SOL
-MIN_BUYERS = 32 # distinct buyers before we spend
-MIN_FLOW_RATIO = 3.2 # buy SOL / sell SOL so far
-MIN_REAL_SOL = 10 * SOL # grid stage floor: real reserves
+MIN_BUYERS = 35 # distinct buyers before we spend
+MIN_FLOW_RATIO = 3.5 # buy SOL / sell SOL so far
+MIN_REAL_SOL = 12 * SOL # grid stage floor: real reserves
 MAX_REAL_SOL = 80 * SOL # past this the easy multiple is gone
 MIN_RUN = 1.40 # price vs launch: at least +15%
 MAX_RUN = 2.2 # ...but not already 4x
-MAX_AGE_SLOTS = 1350 # decide within ~30 min of creation
+MAX_AGE_SLOTS = 1200 # decide within ~30 min of creation
 MAX_DEV_BUY = 3 * SOL           # creator buying more than this: skip
 TAKE_PROFIT = 2.0 # sell at +60% over cost
 STOP = 0.75 # sell at -35% under cost
@@ -139,27 +139,40 @@ def exits(state):
     return orders
 
 
+TIER2_BUYERS = 20               # second tier: decent flow, minimum stake
+TIER2_FLOW_RATIO = 2.5
+TIER2_STAKE = MIN_BUY           # 0.01 SOL: bounded cost, keeps slots honest
+
+
 def proven(state, mint, track):
-    """Has this coin shown the early demand the strategy pays for?"""
+    """Demand tier for this coin: 1 strict, 2 decent, 0 pass.
+
+    Tier 1 is the strict gate that pays. Tier 2 takes minimum-stake
+    trades on merely decent flow so the book holds enough round trips
+    to be a portfolio rather than a coin flip, at bounded cost.
+    """
     curve = state.curves.get(mint)
     if curve is None or curve.complete or track.decided:
-        return False
+        return 0
     if state.slot - track.created_slot > MAX_AGE_SLOTS:
         track.decided = True
-        return False
-    if len(track.buyers) < MIN_BUYERS:
-        return False
-    if track.buy_sol < MIN_FLOW_RATIO * max(1, track.sell_sol):
-        return False
+        return 0
     if track.dev_sold or track.dev_buy > MAX_DEV_BUY:
-        return False
+        return 0
     if not (MIN_REAL_SOL <= curve.real_quote_reserves <= MAX_REAL_SOL):
-        return False
+        return 0
     price = curve_price(curve)
     if price is None or not track.launch_price:
-        return False
+        return 0
     run = price / track.launch_price
-    return MIN_RUN <= run <= MAX_RUN
+    if not (MIN_RUN <= run <= MAX_RUN):
+        return 0
+    flow = track.buy_sol / max(1, track.sell_sol)
+    if len(track.buyers) >= MIN_BUYERS and flow >= MIN_FLOW_RATIO:
+        return 1
+    if len(track.buyers) >= TIER2_BUYERS and flow >= TIER2_FLOW_RATIO:
+        return 2
+    return 0
 
 
 def entries(state, selling):
@@ -169,19 +182,21 @@ def entries(state, selling):
         return []
     tx = state.tx_fee_lamports()
     free = state.free_cash_lamports()
-    # Strongest flow first: most distinct buyers, then most buy SOL.
-    candidates = [
-        (len(t.buyers), t.buy_sol, mint)
-        for mint, t in tracks.items()
-        if mint not in state.positions and proven(state, mint, t)
-    ]
-    candidates.sort(reverse=True)
+    # Strict tier first, then strongest flow: most buyers, most buy SOL.
+    candidates = []
+    for mint, t in tracks.items():
+        if mint in state.positions:
+            continue
+        tier = proven(state, mint, t)
+        if tier:
+            candidates.append((tier, -len(t.buyers), -t.buy_sol, mint))
+    candidates.sort()
     orders = []
-    for _buyers, _flow, mint in candidates:
+    for tier, _buyers, _flow, mint in candidates:
         if len(orders) >= slots or len(orders) >= caps["max_orders_per_batch"]:
             break
         cap = state.max_buy_lamports(mint)
-        amount = min(STAKE, cap)
+        amount = min(STAKE if tier == 1 else TIER2_STAKE, cap)
         if amount < MIN_BUY or free < amount + tx:
             continue
         track = tracks[mint]
