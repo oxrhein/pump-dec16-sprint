@@ -2,16 +2,18 @@
 
 Most launches die; the ones that pay show it early in the flow, not in
 the name. This bot watches every CreateEvent and its TradeEvents and
-only spends when a coin has already proven demand: at least a dozen
-distinct buyers, buy flow dominating sell flow, the curve in its early
-grid stage (real reserves a few SOL, price up from launch but nowhere
-near mooned), and the creator not dumping into the first minutes.
-Stake is small and capped by the 1%-of-real-reserves order limit, so
-five slots rotate through many coins instead of marrying one.
+only spends when a coin has already proven demand: at least 35
+distinct buyers, buy flow at least 3.5x sell flow, the curve in its
+early grid stage (real reserves 12-80 SOL, price +40% to 2.2x from
+launch, decided within ~8 minutes of creation), and the creator not
+dumping into the first minutes. Stake is 0.1 SOL capped by the
+1%-of-real-reserves order limit, so five slots rotate instead of
+marrying one coin. Looser filters bought the median launch and lost;
+the strict gate trades rarely and lets winners pay for the losers.
 
-Exits are mechanical: +60% take-profit, -35% stop, a trailing exit
-once a coin has run +40% and gives back a quarter of its peak, and a
-one-hour time stop for positions that never got going. Cash that
+Exits are mechanical: +100% take-profit, -25% stop, a trailing exit
+once a coin has run +50% and gives back to 70% of its peak, and a
+~40-minute time stop for positions that never got going. Cash that
 never finds proven flow simply stays cash, which beats the median
 launch by construction.
 """
@@ -26,13 +28,13 @@ SOL = makefun_bot.LAMPORTS_PER_SOL
 
 STAKE = SOL // 10 # ~0.083 SOL target stake per coin
 MIN_BUY = SOL // 100            # harness minimum buy: 0.01 SOL
-MIN_BUYERS = 28 # distinct buyers before we spend
-MIN_FLOW_RATIO = 3.0 # buy SOL / sell SOL so far
+MIN_BUYERS = 35 # distinct buyers before we spend
+MIN_FLOW_RATIO = 3.5 # buy SOL / sell SOL so far
 MIN_REAL_SOL = 12 * SOL # grid stage floor: real reserves
 MAX_REAL_SOL = 80 * SOL # past this the easy multiple is gone
 MIN_RUN = 1.40 # price vs launch: at least +15%
 MAX_RUN = 2.2 # ...but not already 4x
-MAX_AGE_SLOTS = 1500 # decide within ~30 min of creation
+MAX_AGE_SLOTS = 1200 # decide within ~30 min of creation
 MAX_DEV_BUY = 3 * SOL           # creator buying more than this: skip
 TAKE_PROFIT = 2.0 # sell at +60% over cost
 STOP = 0.75 # sell at -35% under cost
