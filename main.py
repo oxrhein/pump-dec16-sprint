@@ -24,22 +24,22 @@ import makefun_bot  # noqa: E402
 
 SOL = makefun_bot.LAMPORTS_PER_SOL
 
-STAKE = SOL // 12               # ~0.083 SOL target stake per coin
+STAKE = SOL // 20 # ~0.083 SOL target stake per coin
 MIN_BUY = SOL // 100            # harness minimum buy: 0.01 SOL
-MIN_BUYERS = 12                 # distinct buyers before we spend
-MIN_FLOW_RATIO = 1.6            # buy SOL / sell SOL so far
-MIN_REAL_SOL = 3 * SOL          # grid stage floor: real reserves
-MAX_REAL_SOL = 35 * SOL         # past this the easy multiple is gone
-MIN_RUN = 1.15                  # price vs launch: at least +15%
-MAX_RUN = 4.0                   # ...but not already 4x
-MAX_AGE_SLOTS = 4500            # decide within ~30 min of creation
+MIN_BUYERS = 25 # distinct buyers before we spend
+MIN_FLOW_RATIO = 2.5 # buy SOL / sell SOL so far
+MIN_REAL_SOL = 8 * SOL # grid stage floor: real reserves
+MAX_REAL_SOL = 60 * SOL # past this the easy multiple is gone
+MIN_RUN = 1.30 # price vs launch: at least +15%
+MAX_RUN = 2.5 # ...but not already 4x
+MAX_AGE_SLOTS = 1800 # decide within ~30 min of creation
 MAX_DEV_BUY = 3 * SOL           # creator buying more than this: skip
-TAKE_PROFIT = 1.60              # sell at +60% over cost
-STOP = 0.65                     # sell at -35% under cost
-TRAIL_ARM = 1.40                # trailing exit arms at +40%
+TAKE_PROFIT = 1.35 # sell at +60% over cost
+STOP = 0.75 # sell at -35% under cost
+TRAIL_ARM = 1.25 # trailing exit arms at +40%
 TRAIL_GIVEBACK = 0.75           # sell after giving back to 75% of peak
-TIME_STOP_SLOTS = 9000          # ~1h at 0.4s/slot: dead positions go back to cash
-BUY_SLIPPAGE_BPS = 2500
+TIME_STOP_SLOTS = 4500 # ~1h at 0.4s/slot: dead positions go back to cash
+BUY_SLIPPAGE_BPS = 4000 
 SELL_SLIPPAGE_BPS = 4000
 
 
