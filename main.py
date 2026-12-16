@@ -24,7 +24,7 @@ import makefun_bot  # noqa: E402
 
 SOL = makefun_bot.LAMPORTS_PER_SOL
 
-STAKE = SOL // 20 # ~0.083 SOL target stake per coin
+STAKE = SOL // 10 # ~0.083 SOL target stake per coin
 MIN_BUY = SOL // 100            # harness minimum buy: 0.01 SOL
 MIN_BUYERS = 35 # distinct buyers before we spend
 MIN_FLOW_RATIO = 3.5 # buy SOL / sell SOL so far
@@ -34,11 +34,11 @@ MIN_RUN = 1.40 # price vs launch: at least +15%
 MAX_RUN = 2.2 # ...but not already 4x
 MAX_AGE_SLOTS = 1200 # decide within ~30 min of creation
 MAX_DEV_BUY = 3 * SOL           # creator buying more than this: skip
-TAKE_PROFIT = 1.30 # sell at +60% over cost
-STOP = 0.80 # sell at -35% under cost
-TRAIL_ARM = 1.20 # trailing exit arms at +40%
-TRAIL_GIVEBACK = 0.80 # sell after giving back to 75% of peak
-TIME_STOP_SLOTS = 3000 # ~1h at 0.4s/slot: dead positions go back to cash
+TAKE_PROFIT = 2.0 # sell at +60% over cost
+STOP = 0.75 # sell at -35% under cost
+TRAIL_ARM = 1.50 # trailing exit arms at +40%
+TRAIL_GIVEBACK = 0.70 # sell after giving back to 75% of peak
+TIME_STOP_SLOTS = 6000 # ~1h at 0.4s/slot: dead positions go back to cash
 BUY_SLIPPAGE_BPS = 4000 
 SELL_SLIPPAGE_BPS = 4000
 
