@@ -139,8 +139,8 @@ def exits(state):
     return orders
 
 
-TIER2_BUYERS = 20               # second tier: decent flow, minimum stake
-TIER2_FLOW_RATIO = 2.5
+TIER2_BUYERS = 26 # second tier: decent flow, minimum stake
+TIER2_FLOW_RATIO = 3.0 
 TIER2_STAKE = MIN_BUY           # 0.01 SOL: bounded cost, keeps slots honest
 
 
